@@ -25,13 +25,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 scripts/build_sketch_skyline.py assets
-          python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/sketch-skyline-light.svg'); ET.parse('assets/sketch-skyline-dark.svg'); print('XML VALID')"
+          python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/architect-skyline-light.svg'); ET.parse('assets/architect-skyline-dark.svg'); print('XML VALID')"
 
       - name: Commit updated skyline assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/sketch-skyline-light.svg assets/sketch-skyline-dark.svg
+          git add assets/architect-skyline-light.svg assets/architect-skyline-dark.svg
           if ! git diff --cached --quiet; then
             git commit -m "chore: update hand-drawn contribution skyline"
             git push
