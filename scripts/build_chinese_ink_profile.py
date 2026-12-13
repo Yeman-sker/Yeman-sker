@@ -165,8 +165,19 @@ def build_chinese_ink_svg(total_contribs, weeks, plate_path: Path, theme="light"
         border = "rgba(29, 27, 24, 0.09)"
         accent = "#B93829"
         blend_mode = "multiply"
-        # Extract ONLY crisp dark architectural ink lines (soft grey washes >= 0.60 clamp to 1.0 white -> invisible under multiply!)
-        line_slope, line_intercept = "2.75", "-1.22"
+        # Pure High-Pass Architectural Fine-Line Sketch Filter (ZERO crushed black blobs!)
+        # Formula: 1.0 + 2.4*(orig - blur) -> pure white on clouds/solid shadows, crisp delicate ink ONLY on fine architectural edges!
+        ink_filter_markup = f"""    <filter id="{uid}-ink-only" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0" result="g" />
+      <feGaussianBlur in="g" stdDeviation="2.4" result="b" />
+      <feComposite in="g" in2="b" operator="arithmetic" k1="0" k2="2.45" k3="-2.45" k4="1.0" result="hp" />
+      <!-- Lift darkest ink floor softly to airy sumi-charcoal (~0.18) so sketch never looks harsh or heavy -->
+      <feComponentTransfer in="hp">
+        <feFuncR type="linear" slope="0.82" intercept="0.18" />
+        <feFuncG type="linear" slope="0.82" intercept="0.18" />
+        <feFuncB type="linear" slope="0.82" intercept="0.18" />
+      </feComponentTransfer>
+    </filter>"""
     else:
         bg = "#141519"
         ink = "#ECE7DC"
@@ -175,8 +186,17 @@ def build_chinese_ink_svg(total_contribs, weeks, plate_path: Path, theme="light"
         border = "rgba(236, 231, 220, 0.09)"
         accent = "#CF4A38"
         blend_mode = "screen"
-        # Extract ONLY bright silver-ivory ink lines (soft dim washes <= 0.36 clamp to 0.0 black -> invisible under screen!)
-        line_slope, line_intercept = "2.55", "-0.88"
+        # Dark-Mode High-Pass Silver-Line Sketch Filter (premultiplied-alpha safe: k4=1.0 preserves alpha=1, then invert!)
+        ink_filter_markup = f"""    <filter id="{uid}-ink-only" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0" result="g" />
+      <feGaussianBlur in="g" stdDeviation="2.4" result="b" />
+      <feComposite in="g" in2="b" operator="arithmetic" k1="0" k2="-2.45" k3="2.45" k4="1.0" result="hp" />
+      <feComponentTransfer in="hp">
+        <feFuncR type="linear" slope="-0.88" intercept="0.88" />
+        <feFuncG type="linear" slope="-0.86" intercept="0.86" />
+        <feFuncB type="linear" slope="-0.80" intercept="0.80" />
+      </feComponentTransfer>
+    </filter>"""
 
     # ═══════════════════════════════════════════════════════════════════════════
     # 7 COORDINATE-EXACT ARCHITECTURAL SKETCH STROKES (measured from 1000x562 grid!)
@@ -496,15 +516,8 @@ def build_chinese_ink_svg(total_contribs, weeks, plate_path: Path, theme="light"
     <!-- Single Embedded Museum Painting Plate (reused for Linework Pass & Wash Pass — zero duplication!) -->
     <image id="{uid}-plate" x="0" y="0" width="1000" height="562" preserveAspectRatio="xMidYMid slice"
            href="{data_uri}" xlink:href="{data_uri}" />
-    <!-- Pass 1 Filter: Pure Neutral Carbon-Black Ink Extraction (desaturate first -> zero sepia/color fringe!) -->
-    <filter id="{uid}-ink-only" color-interpolation-filters="sRGB">
-      <feColorMatrix type="saturate" values="0" result="gray" />
-      <feComponentTransfer in="gray">
-        <feFuncR type="linear" slope="{line_slope}" intercept="{line_intercept}" />
-        <feFuncG type="linear" slope="{line_slope}" intercept="{line_intercept}" />
-        <feFuncB type="linear" slope="{line_slope}" intercept="{line_intercept}" />
-      </feComponentTransfer>
-    </filter>
+    <!-- Pass 1 Filter: High-Pass Fine-Line Architectural Sketch Extraction (airy delicate lines, ZERO dark blobs!) -->
+{ink_filter_markup}
     <!-- Tight Nib-Edge Mask Feather (crisp 3px hand-drawn edge, NO 265px blurry slideshow curtain!) -->
     <filter id="{uid}-nib-edge" x="-4%" y="-4%" width="108%" height="108%">
       <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="2" seed="11" result="n"/>
@@ -600,8 +613,8 @@ def main():
     light_svg = build_chinese_ink_svg(total_contribs, weeks, light_plate, theme="light", uid="cnl")
     dark_svg = build_chinese_ink_svg(total_contribs, weeks, dark_plate, theme="dark", uid="cnd")
 
-    (out_dir / "ink-scroll-light.svg").write_text(light_svg, encoding="utf-8")
-    (out_dir / "ink-scroll-dark.svg").write_text(dark_svg, encoding="utf-8")
+    (out_dir / "scroll-light.svg").write_text(light_svg, encoding="utf-8")
+    (out_dir / "scroll-dark.svg").write_text(dark_svg, encoding="utf-8")
 
     if str(out_dir).startswith("/tmp"):
         preview = f"""<!DOCTYPE html>

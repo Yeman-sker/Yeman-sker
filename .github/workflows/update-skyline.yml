@@ -25,13 +25,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 scripts/build_chinese_ink_profile.py assets scripts/plates
-          python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/ink-scroll-light.svg'); ET.parse('assets/ink-scroll-dark.svg'); print('XML VALID')"
+          python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/scroll-light.svg'); ET.parse('assets/scroll-dark.svg'); print('XML VALID')"
 
       - name: Commit updated scroll assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/ink-scroll-light.svg assets/ink-scroll-dark.svg
+          git add assets/scroll-light.svg assets/scroll-dark.svg
           if ! git diff --cached --quiet; then
             git commit -m "chore: update Chinese ink scroll commit stats"
             git push
