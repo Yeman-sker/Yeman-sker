@@ -1,4 +1,4 @@
-name: Update 3D Perspective Contribution Metropolis
+name: Update Chinese Ink Architectural Scroll
 
 on:
   schedule:
@@ -20,21 +20,21 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate 3D perspective skyline SVGs from live GitHub contributions
+      - name: Generate Chinese ink scroll SVGs from live GitHub contributions
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python3 scripts/build_perspective_city.py assets
-          python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/perspective-skyline-light.svg'); ET.parse('assets/perspective-skyline-dark.svg'); print('XML VALID')"
+          python3 scripts/build_chinese_ink_profile.py assets scripts/plates
+          python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/chinese-ink-light.svg'); ET.parse('assets/chinese-ink-dark.svg'); print('XML VALID')"
 
-      - name: Commit updated skyline assets
+      - name: Commit updated scroll assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/perspective-skyline-light.svg assets/perspective-skyline-dark.svg
+          git add assets/chinese-ink-light.svg assets/chinese-ink-dark.svg
           if ! git diff --cached --quiet; then
-            git commit -m "chore: update 3D perspective contribution metropolis"
+            git commit -m "chore: update Chinese ink scroll commit stats"
             git push
           else
-            echo "No skyline changes."
+            echo "No scroll changes."
           fi
